@@ -316,6 +316,7 @@ sequenceDiagram
             <li>Send it to the <code>webhookUrl</code> of the registration, as for any Level 3 game.</li>
             <li><code>matchId</code> must be the one you returned at registration; another one is refused with <code>409</code>.</li>
             <li>Identify each player by their <code>playerId</code> in <code>providerUserId</code> and <code>internalId</code>.</li>
+            <li>A <code>win</code> or <code>draw</code> is accepted only after you redeemed a launch code for <strong>every</strong> player of the match. Otherwise it is refused with <code>409</code> <code>GI0034</code> and nothing is settled; a match nobody finishes is voided when it expires. <code>voided</code> and <code>failed</code> need no redeem.</li>
             <li>Your result is <strong>final</strong>: web games have no dispute and no manual result reporting in Sbarter. Retries are safe on <code>sessionId</code> + <code>matchId</code>.</li>
           </ul>
         </article>

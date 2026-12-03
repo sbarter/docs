@@ -944,8 +944,11 @@ paths:
 
         Web games: `matchId` must be the id you returned when Sbarter registered the session, and
         each player is identified by their `playerId` (in both `providerUserId` and `internalId`).
-        A result with another `matchId` is refused with `409`. The result you send is final -
-        there is no dispute or manual result path for web games.
+        A result with another `matchId` is refused with `409`. A `win` or `draw` is accepted only
+        after you redeemed a launch code for every player of the match; otherwise it is refused
+        with `409` and errorCode `GI0034`, and nothing is settled (`voided` and `failed` need no
+        redeem). The result you send is final - there is no dispute or manual result path for web
+        games.
 
 
         Authorization: Bearer <access_token>
@@ -975,7 +978,8 @@ paths:
         "409":
           description: >-
             A different result was already accepted for this session (GI0029), or - for a web game -
-            the matchId is not the one returned at session registration
+            the matchId is not the one returned at session registration, or a win or draw was sent
+            before a launch code was redeemed for every player (GI0034)
         "500":
           description: Internal server error
         "503":
