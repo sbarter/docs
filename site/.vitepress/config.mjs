@@ -26,6 +26,7 @@ export default defineConfig({
     nav: [
       { text: 'Getting Started', link: '/getting-started/quickstart' },
       { text: 'Guides', link: '/guides/' },
+      { text: 'Flowcharts', link: '/flowcharts/' },
       { text: 'Sbarter API', link: '/api/server' },
       { text: 'Game Studio API', link: '/api/client' },
     ],

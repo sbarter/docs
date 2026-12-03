@@ -14,7 +14,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.resolve(import.meta.dirname, '.src');
 const BASE = '/docs/';
 
-const CONTENT_DIRS = ['getting-started', 'guides', 'app-manual', 'api', 'operations', 'testing', 'images', 'assets'];
+const CONTENT_DIRS = ['getting-started', 'guides', 'flowcharts', 'app-manual', 'api', 'operations', 'testing', 'images', 'assets'];
 const ROOT_PAGES = ['index.md'];
 // Published as plain files next to the site, so links that worked on the old GitHub page keep working.
 const PUBLIC_FILES = [
@@ -97,6 +97,11 @@ const attr = (s, name) => (s.match(new RegExp(`${name}="([^"]*)"`)) ?? [])[1];
 
 function transform(md, file) {
   let out = md.replace(/\r\n/g, '\n');
+
+  // ```mermaid blocks (rendered natively by Redocly) -> client-side MermaidView component.
+  out = out.replace(/^```mermaid\n([\s\S]*?)\n```$/gm, (_, code) =>
+    `<MermaidView code="${encodeURIComponent(code)}" />`,
+  );
 
   // Indented raw HTML blocks (the home page hero) read as code blocks in markdown-it: flatten them.
   out = out.replace(/^<div class="sbarter-hero">\n[\s\S]*?\n<\/div>$/gm, (block) =>
