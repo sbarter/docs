@@ -35,6 +35,12 @@
     - page: guides/web-game-launch.md
       label: Web Game Launch
 
+- group: Flowcharts
+  icon: solid diagram-project
+  items:
+    - page: flowcharts/index.md
+      label: How It Fits Together
+
 - group: Sbarter App – User Manual
   expanded: false
   icon: solid book-open
