@@ -258,6 +258,7 @@ sequenceDiagram
     Page->>Studio: Forward both
     Studio->>Sbarter: POST /v1/game-launches/redeem
     Sbarter-->>Studio: 200 matchId, playerId, seat 2, matchExpiresAt
+    Sbarter-->>App: B has joined (A sees it on the card and gets a push)
     Studio-->>Page: Seat session (cookie), redirect to clean game URL
     Note over A,Page: A does the same with their own code and gets seat 1
 
@@ -293,6 +294,7 @@ sequenceDiagram
             <li>Your page receives <code>launchCode</code> and <code>codeVerifier</code> as <code>application/x-www-form-urlencoded</code>. Send both to <code>POST /v1/game-launches/redeem</code> from your backend.</li>
             <li><strong>Trust only the redeem answer</strong> (<code>providerGameId</code>, <code>sessionId</code>, <code>matchId</code>, <code>playerId</code>, <code>seat</code>, <code>matchExpiresAt</code>). Ids in a page URL identify nothing.</li>
             <li>Start a session for that seat (e.g. a <code>Secure</code>, <code>HttpOnly</code> cookie scoped to your host), redirect to a clean URL, and enforce the seat on every gameplay request and WebSocket.</li>
+            <li>The first redeem marks the player <strong>joined</strong>: their opponent sees it in the app and gets a "has joined" push. A player whose code you never redeemed has not joined.</li>
             <li>A code lives <strong>60 seconds</strong> and works once. A player who opens the game again comes with a new code: replace their previous play session for that seat.</li>
             <li>End access when the match is over or <code>matchExpiresAt</code> has passed. Keep the code and the verifier out of URLs, logs and analytics.</li>
           </ul>
@@ -316,7 +318,8 @@ sequenceDiagram
             <li>Send it to the <code>webhookUrl</code> of the registration, as for any Level 3 game.</li>
             <li><code>matchId</code> must be the one you returned at registration; another one is refused with <code>409</code>.</li>
             <li>Identify each player by their <code>playerId</code> in <code>providerUserId</code> and <code>internalId</code>.</li>
-            <li>A <code>win</code> or <code>draw</code> is accepted only after you redeemed a launch code for <strong>every</strong> player of the match. Otherwise it is refused with <code>409</code> <code>GI0034</code> and nothing is settled; a match nobody finishes is voided when it expires. <code>voided</code> and <code>failed</code> need no redeem.</li>
+            <li>A <code>win</code> or <code>draw</code> is accepted only after you redeemed a launch code for <strong>every</strong> player of the match. Otherwise it is refused with <code>409</code> <code>GI0034</code> and nothing is settled; <code>voided</code> and <code>failed</code> need no redeem.</li>
+            <li>Send it before <code>expiresAt</code>. A match with no accepted result by then is voided and both stakes are refunded; a later result is not paid out.</li>
             <li>Your result is <strong>final</strong>: web games have no dispute and no manual result reporting in Sbarter. Retries are safe on <code>sessionId</code> + <code>matchId</code>.</li>
           </ul>
         </article>

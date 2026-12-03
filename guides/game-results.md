@@ -40,7 +40,7 @@ During `POST /v1/session`, Sbarter supplies the `webhookUrl` that the Studio **m
 
 The `internalId` of each player is the value Sbarter sent for that player in `POST /v1/session`. The schema allows `null`, but **a reported win without `internalId` is refused**, so always send it. Do not infer a winner solely from `status` without evaluating the two player outcomes and the competition rules.
 
-**Authentication:** OAuth 2.0 Client Credentials bearer token with `webhook.write` scope. The documented responses are `202` (accepted, including duplicate retries), `400`, `401`, `403`, `404` (no session with this `sessionId` for your studio), `500` and `503` (temporarily unavailable; retry later).
+**Authentication:** OAuth 2.0 Client Credentials bearer token with `webhook.write` scope. The documented responses are `202` (accepted, including duplicate retries), `400`, `401`, `403`, `404` (no session with this `sessionId` for your studio), `409` (a different result was already accepted, `GI0029`; the `matchId` is not the registered one; for a web game, a `win` or `draw` before every player's launch code was redeemed, `GI0034`), `500` and `503` (temporarily unavailable; retry later).
 
 **Idempotency:** The published contract uses `sessionId + matchId` as the logical result idempotency key. The Studio may retry delivery without creating multiple settlements. Whether an existing logical result can later be corrected or superseded is **not defined** by the provided OpenAPI operation; any correction procedure must be agreed separately.
 

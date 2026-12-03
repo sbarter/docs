@@ -47,6 +47,7 @@ When a player taps **Start match**:
 2. The app opens your launch URL in its WebView with an HTTPS form POST (`application/x-www-form-urlencoded`): `launchCode` and `codeVerifier`.
 3. Your page hands both to your backend, which calls `POST /v1/game-launches/redeem`.
 4. Sbarter answers `200` with `providerGameId`, `sessionId`, `matchId`, `playerId`, `seat` and `matchExpiresAt`, and the code is consumed.
+   The redeem is also how Sbarter learns that the player opened your game: from the first redeem on, the player counts as **joined**, and their opponent sees it in the app and gets a "has joined" notification. A player whose code you never redeemed has not joined, whatever happened in your game.
 5. Start a session for that seat (for example a `Secure`, `HttpOnly` cookie scoped to your host) and redirect to a clean game URL without the code.
 
 Rules for your side:
@@ -76,12 +77,25 @@ The app closes the WebView when your game navigates to the return address agreed
 
 ## 5. Result
 
-Send the result to `POST /v1/webhooks/game-studio/match-result` as for any Level 3 game, with these rules:
+Send the result to the `webhookUrl` from the registration (`POST /v1/webhooks/game-studio/match-result`) as for any Level 3 game, with these rules:
 
 - `matchId` must be the one you returned at registration; another one is refused with `409`.
 - Identify each player by their `playerId` in `providerUserId` and `internalId`.
-- Your result is **final**. Web games have no dispute and no manual result reporting in Sbarter.
-- Retries are safe: `sessionId` + `matchId` is the idempotency key.
+- **No redeem, no result.** A `win` or a `draw` is accepted only after you redeemed a launch code for **every** player of the match. If one of them never came in through the app, the result is refused with `409` `GI0034` and nothing is settled. `voided` and `failed` need no redeem: send them for a match that could not be played.
+- Send the result before `expiresAt`. A match with no accepted result by then is **voided** and both players get their stake back; a result that arrives later is not paid out.
+- Your result is **final**. Web games have no dispute and no manual result reporting in Sbarter: players cannot submit a result themselves.
+- Retries are safe: `sessionId` + `matchId` is the idempotency key. The same result sent again answers `202`.
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `202` | Accepted, also for a repeat of the same result | Done |
+| `409` `GI0034` | `win` or `draw` for a match where not every player's launch code was redeemed | Do not retry. If the match really could not be played, send `voided` |
+| `409` `GI0029` | A different result was already accepted for this match | Do not retry; the first result stands |
+| `409` | `matchId` is not the one you returned at registration | Fix the request |
+| `400` | Body does not match the schema, or the winner is not one of the match players | Fix the request |
+| `401` / `403` | Token missing or expired / no `webhook.write` scope | Fix credentials |
+| `404` | No session with this `sessionId` for your studio | Check the `sessionId` |
+| `500` / `503` | Sbarter temporarily unavailable | Retry with the same body |
 
 ## Security summary
 
@@ -92,3 +106,4 @@ Send the result to `POST /v1/webhooks/game-studio/match-result` as for any Level
 | A code is used twice | Consumed atomically by the first redeem |
 | A player takes the other seat | The seat comes from the redeem answer; your game enforces it |
 | Another studio redeems your players' codes | A code for another studio's game is refused like an unknown one |
+| A result for a match nobody opened | `win` / `draw` need a redeemed code for every player, otherwise `409` `GI0034` |
