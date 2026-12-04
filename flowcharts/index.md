@@ -147,6 +147,7 @@ Your base URL from the Studio Web Portal, header `X-API-Key`.
 | Endpoint | Used by | When |
 | --- | --- | --- |
 | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) | Web games | Before a player's first match in your game |
+| [`POST /v1/sbarter/gamer/update`](/client/web-game-player-provisioning) | Web games | A provisioned player renamed themselves in Sbarter (optional) |
 | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) | All | Both players are ready; register the match |
 | `POST /v1/sbarter/gamer/validate/in-app` | App games | A player starts linking in the Sbarter app |
 | `POST /v1/sbarter/gamer/profile` | App games | Read the linked player's profile snapshot |

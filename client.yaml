@@ -164,6 +164,42 @@ paths:
         "500":
           description: Internal server error
 
+  /v1/sbarter/gamer/update:
+    post:
+      tags: [Web Game - Player Provisioning]
+      summary: Take a provisioned player's new Sbarter username
+      operationId: updatePlayer
+      description: >
+        Web games only. Sbarter calls this when a player you provisioned renames themselves in
+        Sbarter, once per studio, so your game shows the new name.
+
+
+        `updatedAt` orders the updates: keep the newest and ignore an update older than the one you
+        hold, still answering `200`. A repeat or a late delivery is therefore safe. Answer `404`
+        for a `playerId` you do not know; Sbarter does not retry it. A backend without this
+        endpoint keeps working: Sbarter logs the miss and moves on.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlayerRequest'
+      responses:
+        "200":
+          description: The update was applied, or a newer one is already held
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid API key
+        "404":
+          description: No account with this playerId
+        "429":
+          description: Too many requests
+        "500":
+          description: Internal server error
+
   /v1/session:
     post:
       tags: [Session]
@@ -576,6 +612,30 @@ components:
           format: uuid
           description: The game's id in Sbarter's catalogue, next to your own `providerGameId`. Optional.
           example: "27b73018-26e7-47ee-8c1b-ca137feafeef"
+
+    UpdatePlayerRequest:
+      type: object
+      required: [playerId, username, updatedAt]
+      properties:
+        playerId:
+          type: string
+          format: uuid
+          description: The id the player was provisioned under.
+          example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: The player's new Sbarter username.
+          example: "johnny"
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the username changed at Sbarter. Keep the newest; ignore an older one.
+          example: "2026-12-04T12:00:00Z"
 
     SessionCreateResponse:
       type: object
