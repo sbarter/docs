@@ -16,7 +16,7 @@ Sbarter integrates games in one of **two flows**. Pick yours first: each flow ha
 Whichever flow you pick, the first steps are the same.
 
 1. **Onboard.** Get access to the **Studio Web Portal**. Sbarter gives you your studio's **slug** and registers each of your games with a `providerGameId`.
-2. **Create client credentials.** In the portal, open **API Credentials** (key icon) and create your OAuth `client_id` and one-time `client_secret`. The scopes depend on your flow: `launch.redeem` + `webhook.write` for the redeem flow, the linking scopes + `webhook.write` for the in-app flow. See [OAuth scopes](./authentication.md#oauth-scopes).
+2. **Create client credentials.** In the portal, open **API Credentials** (key icon) and create your OAuth `client_id` and one-time `client_secret`. The scopes depend on your flow: `webhook.write` for the redeem flow, the linking scopes + `webhook.write` for the in-app flow. See [OAuth scopes](./authentication.md#oauth-scopes).
 3. **Get a token and check it.** Request a token with the client credentials grant and call `GET /v1/auth/check` on `https://partners.<env>.sbarter.com/<slug>`. `204` confirms that your credentials, studio, slug and the Sbarter gateway are in place. See [Environments & Credentials](./authentication.md).
 4. **Start in sandbox.** Every studio starts in **sandbox** mode: Sbarter's simulator plays your side, so you can call the Sbarter API end to end before your own Game Studio API exists. When your API is ready, enter its base URL and the API key for Sbarter → studio calls in the Studio Web Portal and switch to **live**.
 5. **Follow your flow.** Continue with the [Redeem Flow](../redeem-flow/index.md) or the [In-App Flow](../in-app-flow/index.md).

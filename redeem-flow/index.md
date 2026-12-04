@@ -15,7 +15,7 @@ If players play in **your own app or PC game** with an account they already have
 | 1 | Create or reuse a player account | Sbarter → your backend | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) |
 | 2 | Register the match, return your `matchId` | Sbarter → your backend | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) |
 | 3 | Game page that receives the launch | Sbarter app WebView → your page | [`POST <your launch URL>`](/client/web-game-launch), form fields `launchCode`, `codeVerifier` |
-| 4 | Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), scope `launch.redeem` |
+| 4 | Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), any valid token of your studio |
 | 5 | Report the result | Your backend → Sbarter | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook), scope `webhook.write` |
 
 Optional, shared with the in-app flow: challenge notifications (`POST /v1/challenge/...`) and the games and challenges lookups. See the [endpoint map](../flowcharts/redeem-flow.md#endpoint-map).
@@ -28,7 +28,7 @@ Get Studio Web Portal access, your slug and the `providerGameId` of each game, c
 
 For the redeem flow, also:
 
-- Ask for the scopes **`launch.redeem`** and **`webhook.write`** and check the `scope` claim of the issued token.
+- Ask for the **`webhook.write`** scope and check the `scope` claim of the issued token. The redeem call needs no scope: any valid token of your studio is accepted.
 - Give Sbarter the **HTTPS launch URL** the app opens for your game, per environment. Only HTTPS origins you registered are allowed in the WebView.
 - Enter your backend base URL and the API key for Sbarter → studio calls in the Studio Web Portal.
 

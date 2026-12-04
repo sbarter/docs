@@ -9,7 +9,7 @@ Web games in the Sbarter app's WebView: provisioning, match registration, launch
 
 ```mermaid
 flowchart TD
-  O1(["Onboarding"]) --> O2["Studio Web Portal: base URL + API key,<br/>client credentials with launch.redeem + webhook.write"]
+  O1(["Onboarding"]) --> O2["Studio Web Portal: base URL + API key,<br/>client credentials with webhook.write"]
   O2 --> O3["Give Sbarter your HTTPS launch URL"]
   O3 --> O4["GET /v1/auth/check → 200"]
 
@@ -49,7 +49,7 @@ flowchart TD
 | 1 | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) | Sbarter → you | `201` first time, `200` on a repeat. `playerId` is the account key from then on |
 | 2 | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) | Sbarter → you | Answer `{"matchId": "..."}`; the same `matchId` for the same `sessionId` |
 | 3 | `POST <your launch URL>` | App → your page | Form fields `launchCode`, `codeVerifier`. Keep both out of URLs and logs |
-| 4 | [`POST /v1/game-launches/redeem`](/server/web-game-launch) | You → Sbarter | Scope `launch.redeem`. Trust only this answer for match, player and seat |
+| 4 | [`POST /v1/game-launches/redeem`](/server/web-game-launch) | You → Sbarter | Any valid token of your studio. Trust only this answer for match, player and seat |
 | 5 | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook) | You → Sbarter | Scope `webhook.write`. `win` / `draw` need a redeemed code for every player. Final, no disputes |
 
 Details and every error code: [Redeem flow](/redeem-flow/index.md), [Web Game Launch](/guides/web-game-launch.md) and the [Web Game Launch Flow](/level-3-web-game-launch-flow.html) sequence diagram.
@@ -64,7 +64,7 @@ Host `https://partners.<env>.sbarter.com/<slug>`, bearer token from the client c
 | --- | --- | --- | --- |
 | `POST /realms/studio_investor/protocol/openid-connect/token` (token URL) | — | Both | Get a token; reuse it until it expires |
 | [`GET /v1/auth/check`](/server) | any | Both | After setup and after every credential rotation |
-| [`POST /v1/game-launches/redeem`](/server/web-game-launch) | `launch.redeem` | Redeem | Your launch page received a code |
+| [`POST /v1/game-launches/redeem`](/server/web-game-launch) | any | Redeem | Your launch page received a code |
 | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook) | `webhook.write` | Both | A match ended (send it to the `webhookUrl` of the session) |
 | `POST /v1/challenges/deeplink/generate` | `linking.deeplink.write` | Both | Open challenge creation in the app, prefilled |
 | `GET /v1/games`, `GET /v1/games/{gameUUID}/settings` | any | Both | Your games and their challenge settings |

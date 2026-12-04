@@ -172,13 +172,12 @@ Find the detailed documentation of this request here:
 | Scope | Flow | Purpose |
 | --- | --- | --- |
 | `webhook.write` | Both | Submit contest results (`POST /v1/webhooks/game-studio/match-result`) |
-| `launch.redeem` | Redeem | Redeem a player's launch code (`POST /v1/game-launches/redeem`) |
 | `linking.deeplink.write` | In-app; Both for challenge links | Generate linking deep links (`POST /v1/linking/deeplink/generate`) and challenge-creation deep links (`POST /v1/challenges/deeplink/generate`) |
 | `linking.read` | In-app | Query linking status (`POST /v1/linking/status`) |
 | `linking.write` | In-app | Submit in-app linking decisions (`POST /v1/linking/in-app/{requestId}`) |
-| No scope, any valid token of your studio | Both | `GET /v1/auth/check`, `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
+| No scope, any valid token of your studio | Both; Redeem for the redeem call | `POST /v1/game-launches/redeem` (redeem flow), `GET /v1/auth/check`, `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
 
-Ask only for the scopes of your flow: a redeem-flow studio needs `launch.redeem` and `webhook.write`; an in-app-flow studio needs the linking scopes and `webhook.write`.
+Ask only for the scopes of your flow: a redeem-flow studio needs only `webhook.write` (the redeem call takes any valid token of your studio); an in-app-flow studio needs the linking scopes and `webhook.write`.
 
 Scopes are assigned individually. Inspect the `scope` claim on the issued token instead of assuming every scope is present.
 

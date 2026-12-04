@@ -12,7 +12,7 @@ This is the initial **integration conformance checklist** for a Video Game Studi
 - [ ] For live testing: your Game Studio API base URL and a valid studio-generated `X-API-Key` are entered in the Studio Web Portal for this environment.
 - [ ] All endpoints use HTTPS and expose meaningful non-sensitive error responses.
 - [ ] Test players are available; for the in-app flow, also the game-side accounts to link.
-- [ ] Redeem flow: your HTTPS launch URL is registered for this environment and your client has the `launch.redeem` scope.
+- [ ] Redeem flow: your HTTPS launch URL is registered for this environment.
 
 ## Sandbox and live testing
 

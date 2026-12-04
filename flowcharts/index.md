@@ -56,7 +56,7 @@ Host `https://partners.<env>.sbarter.com/<slug>`, bearer token from the client c
 | --- | --- | --- | --- |
 | `POST /realms/studio_investor/protocol/openid-connect/token` (token URL) | — | Both | Get a token; reuse it until it expires |
 | [`GET /v1/auth/check`](/server) | any | Both | After setup and after every credential rotation |
-| [`POST /v1/game-launches/redeem`](/server/web-game-launch) | `launch.redeem` | Redeem | Your launch page received a code |
+| [`POST /v1/game-launches/redeem`](/server/web-game-launch) | any | Redeem | Your launch page received a code |
 | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook) | `webhook.write` | Both | A match ended (send it to the `webhookUrl` of the session) |
 | `POST /v1/linking/in-app/{requestId}` | `linking.write` | In-app | The player answered an in-app linking request |
 | `POST /v1/linking/deeplink/generate` | `linking.deeplink.write` | In-app | Link a player from inside your game |
