@@ -272,7 +272,7 @@ sequenceDiagram
         <article class="section">
           <h2>Player accounts</h2>
           <ul class="rules">
-            <li><code>playerId</code> is an opaque UUID per player <strong>and per studio</strong>: stable for that player, different at every studio, never the Sbarter user id. No personal data comes with it.</li>
+            <li><code>playerId</code> is an opaque UUID per player <strong>and per studio</strong>: stable for that player, different at every studio, never the Sbarter user id. Next to it come the player's Sbarter user id (<code>sbarterId</code>), Sbarter username (<code>username</code>) and the Sbarter game id (<code>sbarterGameId</code>), all optional.</li>
             <li>Use it as the account key. From then on it is the player's <code>providerUserId</code> in every call, both ways.</li>
             <li>The call is idempotent on <code>playerId</code>: <code>201</code> the first time, <code>200</code> and no change on a repeat. Sbarter repeats it after a timeout or a 5xx.</li>
           </ul>

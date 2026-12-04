@@ -51,7 +51,7 @@ flowchart TD
   O3 --> O4["GET /v1/auth/check → 200"]
 
   O4 --> R0(["Challenge accepted, both players tap Ready"])
-  R0 --> R1["Sbarter → you<br/>POST /v1/sbarter/gamer/provision<br/>once per player, idempotent on playerId"]
+  R0 --> R1["Sbarter → you<br/>POST /v1/sbarter/gamer/provision<br/>once per player and game, idempotent on playerId"]
   R1 --> R2["Sbarter → you<br/>POST /v1/session<br/>players by seat, expiresAt, webhookUrl"]
   R2 --> R3{"201 with your matchId?"}
   R3 -- "error or timeout" --> R4["Sbarter retries,<br/>players see the match as being prepared"]
@@ -83,7 +83,7 @@ flowchart TD
 
 | Step | Call | Direction | Notes |
 | --- | --- | --- | --- |
-| 1 | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) | Sbarter → you | `201` first time, `200` on a repeat. `playerId` is the account key from then on |
+| 1 | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) | Sbarter → you | `201` first time, `200` on a repeat. `playerId` is the account key from then on; `sbarterId`, `username` and `sbarterGameId` say who the player is at Sbarter (optional) |
 | 2 | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) | Sbarter → you | Answer `{"matchId": "..."}`; the same `matchId` for the same `sessionId` |
 | 3 | `POST <your launch URL>` | App → your page | Form fields `launchCode`, `codeVerifier`. Keep both out of URLs and logs |
 | 4 | [`POST /v1/game-launches/redeem`](/server/web-game-launch) | You → Sbarter | Any valid token, no scope. Trust only this answer for match, player and seat |

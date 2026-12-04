@@ -130,8 +130,14 @@ paths:
         `playerId` is an opaque id Sbarter issues per player and per studio. It never changes for
         that player, it is not the player's Sbarter user id, and another studio gets a different
         one for the same player. Use it as the account's key: from now on it is the player's
-        `providerUserId` in every call, in both directions. No personal data is sent and none is
-        expected back.
+        `providerUserId` in every call, in both directions.
+
+
+        Next to it Sbarter tells you who the player is and which Sbarter game is being added:
+        `sbarterId` (the player's Sbarter user id), `username` (their Sbarter username; the two
+        always come together) and `sbarterGameId` (the game's id in Sbarter's catalogue). They are
+        optional: ignore them if you do not need them. A repeat for the same `playerId` may carry
+        another `sbarterGameId` (the player added another of your games) or a newer `username`.
 
 
         Idempotent on `playerId`: a repeat for an account that exists answers `200` and changes
@@ -170,6 +176,9 @@ paths:
         begins. For web games, both players were provisioned instead
         (`POST /v1/sbarter/gamer/provision`), and each player's `internalId` and `providerUserId`
         both carry that player's `playerId`.
+        Every player also carries `sbarterId` (Sbarter user id) and `username` (Sbarter username),
+        so the game can show both players' names. They describe the player and are not part of
+        the "same effective payload": a username may change between two retries.
         Players are listed by seat: seat 1 (the challenge creator) first, seat 2 second. The seat
         is what a redeemed launch code later authorises.
         The response carries the Game Studio's own id of the match (`matchId`). It is required for
@@ -408,6 +417,17 @@ components:
         providerUserId:
           type: string
           description: The player's linked account identifier in the Game Studio.
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, so the game can show both players without asking
+            Sbarter. Optional; may be empty if Sbarter does not know it yet.
+          example: "alice"
 
     ChallengeNotificationRequest:
       type: object
@@ -512,6 +532,17 @@ components:
           type: string
           description: Sbarter internal player identifier used to map provider-side players back to the correct Sbarter user.
           example: "user-12345"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, so the game can show both players without asking
+            Sbarter. Optional; may be empty if Sbarter does not know it yet.
+          example: "alice"
 
     ProvisionPlayerRequest:
       type: object
@@ -522,12 +553,29 @@ components:
           format: uuid
           description: >-
             Opaque Sbarter id of the player at your studio. Stable for this player, different at
-            every studio, never the Sbarter user id. Use it as the account's providerUserId.
+            every studio, never the Sbarter user id (that one is `sbarterId`). Use it as the
+            account's providerUserId.
           example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
         providerGameId:
           type: string
           description: Stable provider-side game identifier of the web game.
           example: "some-web-game"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, to show in the game. Optional; may be empty if Sbarter
+            does not know it yet.
+          example: "alice"
+        sbarterGameId:
+          type: string
+          format: uuid
+          description: The game's id in Sbarter's catalogue, next to your own `providerGameId`. Optional.
+          example: "27b73018-26e7-47ee-8c1b-ca137feafeef"
 
     SessionCreateResponse:
       type: object
