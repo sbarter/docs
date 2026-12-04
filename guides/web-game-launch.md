@@ -11,13 +11,13 @@ This guide is everything your studio implements for a web game. The step-by-step
 | Create or reuse a player account | Sbarter → your backend | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) |
 | Register the match, return your match id | Sbarter → your backend | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) (response `matchId`) |
 | Game page that receives the launch | Sbarter app WebView → your page | [`POST <your launch URL>`](/client/web-game-launch), form fields `launchCode`, `codeVerifier` |
-| Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), scope `launch.redeem` |
+| Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), any valid token (no scope) |
 | Report the result | Your backend → Sbarter | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook), scope `webhook.write` |
 
 ## Before the first match
 
 - **Launch URL.** Give Sbarter the HTTPS page the app opens for your game, per environment. Only HTTPS origins you registered are allowed in the WebView. It is not your website link.
-- **Client credentials** with the scopes `launch.redeem` and `webhook.write`, created in the Sbarter web portal. Check the `scope` claim of the issued token.
+- **Client credentials** with the scope `webhook.write`, created in the Sbarter web portal. Check the `scope` claim of the issued token.
 - **Base URL and API key** for Sbarter → studio calls, entered in the Studio Web Portal, as for every Level 3 game.
 
 ## 1. Player accounts
@@ -66,7 +66,7 @@ Every refusal of the code itself answers `467` with `errorCode` `GI0030`: unknow
 | --- | --- | --- |
 | `467` `GI0030` | The code cannot be redeemed | Show a page with a way back to the app; the player taps **Start match** again |
 | `400` | Body does not match the schema | Fix the request |
-| `401` / `403` | Token missing or expired / no `launch.redeem` scope, or no `User-Agent` | Fix credentials |
+| `401` / `403` | Token missing or expired / token of another studio, or no `User-Agent` | Fix credentials |
 | `503` | Sbarter temporarily unavailable | Retry with the same code while it is still valid |
 
 Do not retry a redeem that may have succeeded: a code works once. If your backend lost the answer, the player gets a new code by tapping **Start match** again.
