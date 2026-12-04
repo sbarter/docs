@@ -893,8 +893,7 @@ paths:
 
         Authorization: Bearer <access_token>
       security:
-        - OAuth2ClientCredentials:
-            - launch.redeem
+        - OAuth2ClientCredentials: []
       parameters:
         - $ref: '#/components/parameters/UserAgent'
       requestBody:
@@ -920,7 +919,7 @@ paths:
           description: Missing or invalid OAuth2 token
         "403":
           description: >-
-            The token is missing the launch.redeem scope, or the User-Agent header is missing or empty (rejected at the network edge with an HTML body)
+            The token belongs to another studio, or the User-Agent header is missing or empty (rejected at the network edge with an HTML body)
         "467":
           description: GI0030 - the launch code is unknown, expired, already used, not for your game, or the verifier does not match
           content:
@@ -1164,7 +1163,6 @@ components:
             linking.deeplink.write: Generate linking deep links.
             linking.read: Read the link status of the studio's own provider accounts.
             webhook.write: Send match result webhooks to Sbarter.
-            launch.redeem: Redeem a player's web game launch code.
 
   schemas:
     ErrorResponse:

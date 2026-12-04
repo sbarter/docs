@@ -227,7 +227,7 @@
           <h2>Before the first match</h2>
           <ul class="rules">
             <li><strong>Launch URL.</strong> The HTTPS page the app opens for your game, per environment, given to Sbarter at onboarding. Only HTTPS origins you registered are allowed in the WebView. It is not your website link.</li>
-            <li><strong>Client credentials</strong> with <code>launch.redeem</code> and <code>webhook.write</code>, created in the Sbarter web portal. The token's <code>scope</code> claim shows what you hold.</li>
+            <li><strong>Client credentials</strong> with <code>webhook.write</code>, created in the Sbarter web portal. The token's <code>scope</code> claim shows what you hold.</li>
             <li><strong>Base URL and API key</strong> for Sbarter &rarr; studio calls, entered in the Studio Web Portal, as for every Level 3 game.</li>
           </ul>
         </article>
@@ -306,7 +306,7 @@ sequenceDiagram
             <tr><th>Status</th><th>Meaning</th><th>What to do</th></tr>
             <tr><td><code>467</code> <code>GI0030</code></td><td>Unknown, expired or used code, a code for a game that is not yours, or a verifier that does not match - one answer for all, so codes cannot be probed</td><td>Show a way back to the app; the player taps Start match again</td></tr>
             <tr><td>400</td><td>Body does not match the schema</td><td>Fix the request</td></tr>
-            <tr><td>401 / 403</td><td>Token missing or expired / no <code>launch.redeem</code>, or no <code>User-Agent</code> (HTML body)</td><td>Fix credentials</td></tr>
+            <tr><td>401 / 403</td><td>Token missing or expired / token of another studio, or no <code>User-Agent</code> (HTML body)</td><td>Fix credentials</td></tr>
             <tr><td>503</td><td>Sbarter temporarily unavailable</td><td>Retry with the same code while it is valid</td></tr>
           </table>
           <p>Do not repeat a redeem that may have succeeded: the code is consumed. If the answer was lost, the player gets a new code by tapping Start match again.</p>
