@@ -1,5 +1,7 @@
 # Authentication & Credentials
 
+> **Common to both flows.** This page applies to the [Redeem Flow](../redeem-flow/index.md) (web games in the Sbarter app) and the [In-App Flow](../in-app-flow/index.md) (your own app with account linking).
+
 The Sbarter integration uses different authentication schemes depending on which party initiates the call.
 
 ## Environments
@@ -167,13 +169,15 @@ Find the detailed documentation of this request here:
 
 ## OAuth scopes
 
-| Scope | Purpose |
-| --- | --- |
-| `linking.deeplink.write` | Generate linking deep links (`POST /v1/linking/deeplink/generate`) and challenge-creation deep links (`POST /v1/challenges/deeplink/generate`) |
-| `linking.read` | Query linking status (`POST /v1/linking/status`) |
-| `linking.write` | Submit in-app linking decisions (`POST /v1/linking/in-app/{requestId}`) |
-| `webhook.write` | Submit contest results (`POST /v1/webhooks/game-studio/match-result`) |
-| No scope, any valid token of your studio | `GET /v1/auth/check`, `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
+| Scope | Flow | Purpose |
+| --- | --- | --- |
+| `webhook.write` | Both | Submit contest results (`POST /v1/webhooks/game-studio/match-result`) |
+| `linking.deeplink.write` | In-app; Both for challenge links | Generate linking deep links (`POST /v1/linking/deeplink/generate`) and challenge-creation deep links (`POST /v1/challenges/deeplink/generate`) |
+| `linking.read` | In-app | Query linking status (`POST /v1/linking/status`) |
+| `linking.write` | In-app | Submit in-app linking decisions (`POST /v1/linking/in-app/{requestId}`) |
+| No scope, any valid token of your studio | Both; Redeem for the redeem call | `POST /v1/game-launches/redeem` (redeem flow), `GET /v1/auth/check`, `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
+
+Ask only for the scopes of your flow: a redeem-flow studio needs only `webhook.write` (the redeem call takes any valid token of your studio); an in-app-flow studio needs the linking scopes and `webhook.write`.
 
 Scopes are assigned individually. Inspect the `scope` claim on the issued token instead of assuming every scope is present.
 
@@ -185,7 +189,7 @@ The published Game Studio API uses the `X-API-Key` request header:
 X-API-Key: <studio-issued-api-key>
 ```
 
-The studio issues this credential for Sbarter's server-to-server calls: in-app linking confirmation, session registration and challenge notifications.
+The studio issues this credential for Sbarter's server-to-server calls: session registration and challenge notifications (both flows), player provisioning (redeem flow) and in-app linking confirmation (in-app flow).
 
 ### How Sbarter calls your API
 

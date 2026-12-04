@@ -1,5 +1,7 @@
 # Account Linking
 
+> **In-app flow.** This guide is part of the [In-App Flow](../in-app-flow/index.md): your own app or PC game, with account linking. Building a web game that runs inside the Sbarter app? Read the [Redeem Flow](../redeem-flow/index.md) instead.
+
 Account linking associates a player's Sbarter account with their verified game account so Sbarter can identify the correct participants and associate game-server results with the correct competition entries. A binding is a **one-to-one association**: a game account can be linked to one Sbarter player at a time (`errorCode` `GI0023`). It lasts until the player removes the game from their Sbarter library, which frees the game account for linking again.
 
 Two entry points are described: a player may arrive from **a Video Game (Journey A)** or begin inside **Sbarter (Journey B)**. Both ultimately return the player to a challenge or tournament and apply eligibility checks before an entry is accepted.

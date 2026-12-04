@@ -1,5 +1,7 @@
 # Web Game Launch
 
+> **Redeem flow.** This guide is part of the [Redeem Flow](../redeem-flow/index.md): web games inside the Sbarter app, no account linking. Players use your own app or PC game? Read the [In-App Flow](../in-app-flow/index.md) instead.
+
 A web game is played inside the Sbarter app: when both players are ready, each taps **Start match** and the app opens your game page in its WebView. The player has one login, the Sbarter one. They never sign up in your game and never link an account; Sbarter creates the game account for them, server to server.
 
 This guide is everything your studio implements for a web game. The step-by-step sequence is on the [Web Game Launch Flow](/level-3-web-game-launch-flow.html) page.

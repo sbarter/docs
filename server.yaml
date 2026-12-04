@@ -103,6 +103,13 @@ info:
     without the others, so check the `scope` claim of the token you were issued rather than
     assuming the full set.
 
+
+    **Two integration flows** - the endpoints are grouped by the flow that uses them. *Redeem
+    flow*: web games that run in the Sbarter app's WebView; your backend redeems the player's
+    launch code. *In-app flow*: your own app or PC game; the player links their existing account
+    to Sbarter. Groups marked *Both flows* (credentials, results, games and challenges) are used
+    by every studio.
+
 servers:
   - url: https://partners.sbarter.com/{slug}
     description: Sbarter API - production
@@ -128,6 +135,26 @@ servers:
     description: Sbarter Identity Provider - staging
   - url: https://keycloak.dev.sbarter.com
     description: Sbarter Identity Provider - development
+
+# Which flow each endpoint belongs to. Redoc and Redocly render these groups in the sidebar.
+# Every tag must be listed in a group, or Redoc hides its endpoints.
+x-tagGroups:
+  - name: Both flows - Setup and results
+    tags:
+      - OAuth 2.0 Client Credentials
+      - Webhook
+  - name: Redeem flow - Web games in the Sbarter app
+    tags:
+      - Web Game Launch
+  - name: In-app flow - Your own app with account linking
+    tags:
+      - VGP - In App Confirmation
+      - VGP - DeepLink
+      - VGP - Link Status
+  - name: Both flows - Games and challenges
+    tags:
+      - VGP - Games
+      - VGP - Challenges
 
 tags:
   - name: VGP - In App Confirmation
@@ -374,7 +401,7 @@ paths:
   /v1/challenges/deeplink/generate:
     post:
       tags:
-        - VGP - DeepLink
+        - VGP - Challenges
       summary: Mint a deep link that opens challenge creation, prefilled
       operationId: generateChallengeDeepLink
       description: >

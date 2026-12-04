@@ -1,8 +1,21 @@
 # Introduction
 
+> **Common to both flows.** This page applies to the [Redeem Flow](../redeem-flow/index.md) (web games in the Sbarter app) and the [In-App Flow](../in-app-flow/index.md) (your own app with account linking).
+
 Sbarter enables eligible players to participate in skill-based challenges and tournaments using games they already play. The game studio integrates its existing game with Sbarter rather than implementing the competition, registration or financial-settlement experience itself.
 
-## What your integration does
+## Two integration flows
+
+| Flow | Your game | Start here |
+| --- | --- | --- |
+| **Redeem flow** | A web game in a WebView inside the Sbarter app. Sbarter provisions the player's account at your studio; your backend redeems a one-time launch code to learn who plays. | [Redeem Flow](../redeem-flow/index.md) |
+| **In-app flow** | Your own app or PC game. The player links the account they already have at your studio. | [In-App Flow](../in-app-flow/index.md) |
+
+Credentials, session registration, results, challenge notifications and errors are common to both.
+
+## What your integration does (in-app flow)
+
+For the redeem flow, see [what you implement](../redeem-flow/index.md#what-you-implement).
 
 1. **Account linking:** establish an association between a player's Sbarter identity and their stable game-studio account identifier.
 2. **Session registration:** accept a game-session registration request from Sbarter for two linked players.

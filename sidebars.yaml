@@ -8,7 +8,7 @@
   icon: solid compass
   items:
     - page: getting-started/quickstart.md
-      label: Quick Start
+      label: Choose Your Flow
       icon: solid rocket
     - page: getting-started/introduction.md
       label: Introduction
@@ -17,29 +17,63 @@
     - page: getting-started/authentication.md
       label: Environments & Credentials
 
-- group: Integration Guides
-  icon: solid route
+- group: Redeem Flow (web games in the app)
+  expanded: true
+  icon: solid mobile-screen
   items:
-    - page: guides/index.md
-      label: Integration Overview
+    - page: redeem-flow/index.md
+      label: Redeem Flow Overview
+    - page: guides/web-game-launch.md
+      label: Web Game Launch
+    - page: flowcharts/redeem-flow.md
+      label: Flowchart & Endpoints
+
+- group: In-App Flow (your app, account linking)
+  expanded: true
+  icon: solid link
+  items:
+    - page: in-app-flow/index.md
+      label: In-App Flow Overview
     - page: guides/account-linking.md
       label: Account Linking
     - page: guides/one-v-one.md
       label: 1v1 Challenge Integration
     - page: guides/tournaments.md
       label: Tournament Integration
-    - page: guides/game-results.md
-      label: Game Results & Reconciliation
     - page: guides/notifications.md
       label: Notifications & Deep Linking
-    - page: guides/web-game-launch.md
-      label: Web Game Launch
+    - page: flowcharts/in-app-flow.md
+      label: Flowchart & Endpoints
+
+- group: Common to Both Flows
+  icon: solid route
+  items:
+    - page: guides/index.md
+      label: Integration Overview
+    - page: guides/game-results.md
+      label: Game Results & Reconciliation
+    - page: operations/index.md
+      label: Security, Errors & Operations
+    - page: testing/index.md
+      label: Testing & Releases
+    - page: operations/integration-status.md
+      label: Integration Status
 
 - group: Flowcharts
   icon: solid diagram-project
   items:
     - page: flowcharts/index.md
       label: How It Fits Together
+
+- group: API Reference
+  icon: solid code
+  items:
+    - page: api/index.md
+      label: API Overview
+    - page: server.yaml
+      label: Sbarter API
+    - page: client.yaml
+      label: Game Studio API
 
 - group: Sbarter App – User Manual
   expanded: false
@@ -72,25 +106,3 @@
       label: "10 · Settings and player safety"
     - page: app-manual/11-how-the-game-and-the-app-work-together.md
       label: "11 · How the game and the app work together"
-
-- group: API Reference
-  icon: solid code
-  items:
-    - page: api/index.md
-      label: API Overview
-    - page: server.yaml
-      label: Sbarter API
-    - page: client.yaml
-      label: Game Studio API
-
-- group: Security & Operations
-  icon: solid shield-halved
-  items:
-    - page: operations/index.md
-      label: Security and Operations
-
-- group: Testing & Releases
-  icon: solid clipboard-check
-  items:
-    - page: testing/index.md
-      label: Testing and Releases

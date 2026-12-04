@@ -24,8 +24,9 @@ export default defineConfig({
     outline: { level: [2, 3] },
     search: { provider: 'local' },
     nav: [
-      { text: 'Getting Started', link: '/getting-started/quickstart' },
-      { text: 'Guides', link: '/guides/' },
+      { text: 'Choose Your Flow', link: '/getting-started/quickstart' },
+      { text: 'Redeem Flow', link: '/redeem-flow/' },
+      { text: 'In-App Flow', link: '/in-app-flow/' },
       { text: 'Flowcharts', link: '/flowcharts/' },
       { text: 'Sbarter API', link: '/api/server' },
       { text: 'Game Studio API', link: '/api/client' },
