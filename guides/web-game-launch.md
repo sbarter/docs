@@ -22,17 +22,54 @@ This guide is everything your studio implements for a web game. The step-by-step
 
 ## 1. Player accounts
 
-Sbarter calls `POST /v1/sbarter/gamer/provision` with a `playerId` and your `providerGameId` before it registers the player's first match.
+Sbarter calls `POST /v1/sbarter/gamer/provision` with a `playerId` and your `providerGameId` before it registers the player's first match. It is sent once for every one of your games the player adds.
 
-- `playerId` is an opaque UUID per player **and per studio**. It never changes for that player, it is not the player's Sbarter user id, and another studio gets a different one for the same person. No personal data comes with it.
+```json
+{
+  "playerId": "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b",
+  "providerGameId": "some-web-game",
+  "sbarterId": "019f0000-0000-7000-8000-0000000000a1",
+  "username": "alice",
+  "sbarterGameId": "27b73018-26e7-47ee-8c1b-ca137feafeef"
+}
+```
+
+- `playerId` is an opaque UUID per player **and per studio**. It never changes for that player, it is the same for all your games, it is not the player's Sbarter user id, and another studio gets a different one for the same person.
 - Use it as the account key. From then on it is the player's `providerUserId` in every call, both ways.
-- The call is idempotent on `playerId`: create the account the first time (`201`), answer `200` and change nothing on a repeat. Sbarter repeats it after a timeout or a 5xx.
+- `sbarterId` (the player's Sbarter user id) and `username` (their Sbarter username) say who the player is at Sbarter; they always come together. `sbarterGameId` is the game's id in Sbarter's catalogue, next to your `providerGameId`. All three are optional: a backend that ignores them keeps working, and `username` may be empty if Sbarter does not know it yet.
+- The call is idempotent on `playerId`: create the account the first time (`201`), answer `200` on a repeat. A repeat may carry another `sbarterGameId` (the player added another of your games) or a newer `username`. Sbarter repeats the call after a timeout or a 5xx.
 
 ## 2. Match registration
 
 When both players are ready, Sbarter calls `POST /v1/session`, as for any Level 3 game, with these differences:
 
 - Each player's `internalId` and `providerUserId` both carry the player's `playerId`.
+- Each player also carries `sbarterId` and `username`, so your game can show both players' names without asking Sbarter. They are not part of the "same payload" check: a username may change between two retries of the same `sessionId`.
+
+```json
+{
+  "challengeId": "0196f4a0-7c1e-7b2a-9d3e-2f1a4b5c6d7e",
+  "providerGameId": "some-web-game",
+  "sessionId": "4c0e2f9a-1b3d-5e6f-8a9b-0c1d2e3f4a5b",
+  "players": [
+    {
+      "internalId": "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b",
+      "providerUserId": "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b",
+      "sbarterId": "019f0000-0000-7000-8000-0000000000a1",
+      "username": "alice"
+    },
+    {
+      "internalId": "3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a",
+      "providerUserId": "3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a",
+      "sbarterId": "019f0000-0000-7000-8000-0000000000a2",
+      "username": "bob"
+    }
+  ],
+  "rules": [],
+  "expiresAt": "2026-12-05T12:00:00Z",
+  "webhookUrl": "https://partners.sbarter.com/<slug>/v1/webhooks/game-studio/match-result"
+}
+```
 - Players are ordered by seat: seat **1** is the challenge creator, seat **2** the opponent.
 - Answer with your own match id: `{"matchId": "..."}`. It is required for web games. Return the same `matchId` when the same `sessionId` is registered again.
 - `expiresAt` is the end of the play window.
