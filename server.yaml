@@ -142,6 +142,8 @@ tags:
     description: Game Studio -> Sbarter lookup of the active challenges in its games
   - name: Web Game Launch
     description: Game Studio -> Sbarter redemption of a player's launch code (web games)
+  - name: VGP - Players
+    description: Game Studio -> Sbarter lookup of one of its players by the playerId Sbarter provisioned
   - name: Webhook
     description: Game Studio -> Sbarter webhook endpoints (game results)
   - name: OAuth 2.0 Client Credentials
@@ -930,6 +932,64 @@ paths:
         "503":
           description: Temporarily unavailable - retry later with the same code while it is still valid
 
+  /v1/players/{playerId}:
+    get:
+      tags:
+        - VGP - Players
+      summary: Look up one of your players
+      operationId: getPlayer
+      description: >
+        Answers what Sbarter knows about one of your players, keyed by the opaque `playerId` Sbarter
+        sent when it provisioned the account (`POST /v1/sbarter/gamer/provision`) - the same
+        `playerId` a launch code redeem returns. Call it at any time, not only during provisioning
+        or a launch.
+
+
+        The answer carries the player's Sbarter id, username, avatar and country, and the games of
+        yours the player has in their Sbarter library under this `playerId`. A game the player
+        removed from the library is not listed.
+
+
+        The `playerId` is yours only. An id Sbarter never minted, one minted for another studio and
+        one that is not a UUID all answer the same `404`, so ids cannot be probed.
+
+
+        Authorization: Bearer <access_token>
+      security:
+        - OAuth2ClientCredentials:
+            - players.read
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+        - name: playerId
+          in: path
+          required: true
+          description: The player's opaque id at your studio, as Sbarter provisioned it.
+          schema:
+            type: string
+          example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
+      responses:
+        "200":
+          description: The player.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudioPlayer'
+        "401":
+          description: Missing or invalid OAuth2 token
+        "403":
+          description: >-
+            The token is missing the players.read scope, or the User-Agent header is missing or empty (rejected at the network edge with an HTML body)
+        "404":
+          description: No player with this id at your studio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Internal server error
+        "503":
+          description: Temporarily unavailable - retry later
+
   /v1/webhooks/game-studio/match-result:
     post:
       tags:
@@ -1165,6 +1225,7 @@ components:
             linking.read: Read the link status of the studio's own provider accounts.
             webhook.write: Send match result webhooks to Sbarter.
             launch.redeem: Redeem a player's web game launch code.
+            players.read: Look up one of the studio's players by the playerId Sbarter provisioned.
 
   schemas:
     ErrorResponse:
@@ -1375,6 +1436,60 @@ components:
           format: date-time
           description: End of the play window; the session registration's expiresAt.
           example: "2025-12-12T13:00:00Z"
+
+    StudioPlayer:
+      type: object
+      required: [playerId, sbarterId, username, games]
+      properties:
+        playerId:
+          type: string
+          description: The player's opaque id at your studio, as asked.
+          example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id.
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username. Empty in the rare case Sbarter's profile copy has not
+            caught up with a brand-new player yet.
+          example: "player_one"
+        avatarUrl:
+          type: string
+          description: URL of the player's Sbarter avatar. Absent when the player has none.
+          example: "https://cdn.sbarter.com/avatars/player_one.png"
+        country:
+          type: string
+          description: The player's country, ISO 3166-1 alpha-2. Absent when unknown.
+          example: "KZ"
+        games:
+          type: array
+          description: >-
+            Your games the player has in their Sbarter library under this playerId. A game the
+            player removed from the library is not listed.
+          items:
+            $ref: '#/components/schemas/StudioPlayerGame'
+
+    StudioPlayerGame:
+      type: object
+      required: [sbarterGameId, providerGameId]
+      properties:
+        sbarterGameId:
+          type: string
+          format: uuid
+          description: Sbarter's id of the game - the gameUUID of GET /v1/games.
+          example: "6f1d2c3b-4a5e-4f60-8b7c-9d0e1f2a3b4c"
+        providerGameId:
+          type: string
+          description: Your own id of the game.
+          example: "some-web-game"
+        linkedAt:
+          type: string
+          format: date-time
+          description: When the game was provisioned for the player.
+          example: "2025-12-12T12:45:00Z"
 
     GameResultWebhookPayload:
       type: object
