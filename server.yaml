@@ -951,13 +951,13 @@ paths:
 
 
         The `playerId` is yours only. An id Sbarter never minted, one minted for another studio and
-        one that is not a UUID all answer the same `404`, so ids cannot be probed.
+        one that is not a UUID all answer the same `404`, so ids cannot be probed. Any valid token
+        of your studio may call it; no extra scope is needed.
 
 
         Authorization: Bearer <access_token>
       security:
-        - OAuth2ClientCredentials:
-            - players.read
+        - OAuth2ClientCredentials: []
       parameters:
         - $ref: '#/components/parameters/UserAgent'
         - name: playerId
@@ -978,7 +978,7 @@ paths:
           description: Missing or invalid OAuth2 token
         "403":
           description: >-
-            The token is missing the players.read scope, or the User-Agent header is missing or empty (rejected at the network edge with an HTML body)
+            The token belongs to another studio, or the User-Agent header is missing or empty (rejected at the network edge with an HTML body)
         "404":
           description: No player with this id at your studio
           content:
@@ -1225,7 +1225,6 @@ components:
             linking.read: Read the link status of the studio's own provider accounts.
             webhook.write: Send match result webhooks to Sbarter.
             launch.redeem: Redeem a player's web game launch code.
-            players.read: Look up one of the studio's players by the playerId Sbarter provisioned.
 
   schemas:
     ErrorResponse:
