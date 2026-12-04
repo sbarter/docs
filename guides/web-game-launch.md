@@ -9,6 +9,7 @@ This guide is everything your studio implements for a web game. The step-by-step
 | Piece | Direction | Contract |
 | --- | --- | --- |
 | Create or reuse a player account | Sbarter → your backend | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) |
+| Take a player's new username | Sbarter → your backend | [`POST /v1/sbarter/gamer/update`](/client/web-game-player-provisioning) |
 | Register the match, return your match id | Sbarter → your backend | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) (response `matchId`) |
 | Game page that receives the launch | Sbarter app WebView → your page | [`POST <your launch URL>`](/client/web-game-launch), form fields `launchCode`, `codeVerifier` |
 | Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), any valid token (no scope) |
@@ -38,6 +39,21 @@ Sbarter calls `POST /v1/sbarter/gamer/provision` with a `playerId` and your `pro
 - Use it as the account key. From then on it is the player's `providerUserId` in every call, both ways.
 - `sbarterId` (the player's Sbarter user id) and `username` (their Sbarter username) say who the player is at Sbarter; they always come together. `sbarterGameId` is the game's id in Sbarter's catalogue, next to your `providerGameId`. All three are optional: a backend that ignores them keeps working, and `username` may be empty if Sbarter does not know it yet.
 - The call is idempotent on `playerId`: create the account the first time (`201`), answer `200` on a repeat. A repeat may carry another `sbarterGameId` (the player added another of your games) or a newer `username`. Sbarter repeats the call after a timeout or a 5xx.
+
+When a provisioned player renames themselves in Sbarter, Sbarter calls `POST /v1/sbarter/gamer/update`:
+
+```json
+{
+  "playerId": "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b",
+  "sbarterId": "019f0000-0000-7000-8000-0000000000a1",
+  "username": "johnny",
+  "updatedAt": "2026-12-04T12:00:00Z"
+}
+```
+
+- Keep the newest `username` by `updatedAt` and ignore an older one, answering `200` either way: updates may arrive twice or late.
+- Answer `404` for a `playerId` you do not know. Sbarter does not retry it.
+- The endpoint is optional. Without it Sbarter logs the miss and your game keeps the name it got at provisioning.
 
 ## 2. Match registration
 
