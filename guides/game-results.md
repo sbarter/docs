@@ -34,7 +34,7 @@ During `POST /v1/session`, Sbarter supplies the `webhookUrl` that the Studio **m
 | `providerGameId` | Required | Video Game identifier |
 | `sessionId` | Required, UUID | Canonical Sbarter session identity |
 | `matchId` | Required | Studio-side identifier of the contest |
-| `status` | Required | One of `win`, `draw`, `failed`, `voided` |
+| `status` | Required | One of `win`, `draw`, `failed`, `voided`. `failed` and `voided` void the match: no winner, both stakes refunded (not a draw) |
 | `players` | Required, exactly two entries | Each entry requires `providerUserId`, `internalId`, `outcome`; `outcome` is `win`, `loss` or `draw` |
 | `startedAt`, `finishedAt` | Optional timestamps | Contest activity times when available |
 
