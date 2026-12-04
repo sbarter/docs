@@ -22,12 +22,34 @@ info:
     - Calls that carry a `webhookUrl` expect the decision later on that URL (the Sbarter API, see
       the Server Implementation document).
 
+
+    **Two integration flows** - the endpoints are grouped by the flow that uses them. *Redeem
+    flow*: web games that run in the Sbarter app's WebView (player provisioning and the launch
+    page). *In-app flow*: your own app or PC game with account linking (in-app confirmation,
+    profile). Session registration and challenge notifications are used by both.
+
 servers:
   - url: https://game-studio.example.com
     description: Game Studio base URL
 
 security:
   - ApiKeyAuth: []
+
+# Which flow each endpoint belongs to. Redoc and Redocly render these groups in the sidebar.
+# Every tag must be listed in a group, or Redoc hides its endpoints.
+x-tagGroups:
+  - name: Both flows
+    tags:
+      - Session
+      - Challenge
+  - name: Redeem flow - Web games in the Sbarter app
+    tags:
+      - Web Game - Player Provisioning
+      - Web Game - Launch
+  - name: In-app flow - Your own app with account linking
+    tags:
+      - VGP - In App Confirmation
+      - Provider Profile
 
 tags:
   - name: VGP - In App Confirmation

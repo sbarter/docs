@@ -1,5 +1,7 @@
 # Tournament Integration
 
+> **In-app flow.** This guide is part of the [In-App Flow](../in-app-flow/index.md): your own app or PC game, with account linking. Building a web game that runs inside the Sbarter app? Read the [Redeem Flow](../redeem-flow/index.md) instead.
+
 This guide translates the supplied *1v1 and tournament player journey v8*, page 2, into a generic Video Game Studio integration. The journey's **16-player, four-round single-elimination tournament** is an **illustrative competition configuration**, not a universal limit or default for every Sbarter tournament.
 
 > **Integration status:** The published Game Studio API currently registers **two-player sessions**. It can describe the individual contests within a tournament, but does not currently define tournament creation, bracket management, in-game round-ready messages, direct contest launch, missing-result presence lookup or tournament-specific settlement endpoints. The challenge notifications (`POST /v1/challenge/...`) are published for challenges; a dedicated tournament round notice is not. Sbarter manages tournament logic internally; any studio-facing extensions are **under development**.

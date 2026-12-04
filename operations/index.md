@@ -1,5 +1,7 @@
 # Security & Operations
 
+> **Common to both flows.** This page applies to the [Redeem Flow](../redeem-flow/index.md) (web games in the Sbarter app) and the [In-App Flow](../in-app-flow/index.md) (your own app with account linking).
+
 Secure integration requires coordinated controls on **both API directions**. This page distinguishes documented requirements from operational details that Sbarter and the integrating Video Game Studio must confirm before production.
 
 ## Authentication and secrets
