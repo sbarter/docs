@@ -118,7 +118,7 @@ Send the result to the `webhookUrl` from the registration (`POST /v1/webhooks/ga
 
 - `matchId` must be the one you returned at registration; another one is refused with `409`.
 - Identify each player by their `playerId` in `providerUserId` and `internalId`.
-- **No redeem, no result.** A `win` or a `draw` is accepted only after you redeemed a launch code for **every** player of the match. If one of them never came in through the app, the result is refused with `409` `GI0034` and nothing is settled. `voided` and `failed` need no redeem: send them for a match that could not be played.
+- **No redeem, no result.** A `win` or a `draw` is accepted only after you redeemed a launch code for **every** player of the match. If one of them never came in through the app, the result is refused with `409` `GI0034` and nothing is settled. `voided` and `failed` need no redeem: send them for a match that could not be played. They void the match - nobody wins and both players get their stake back - and are not a draw.
 - Send the result before `expiresAt`. A match with no accepted result by then is **voided** and both players get their stake back; a result that arrives later is not paid out.
 - Your result is **final**. Web games have no dispute and no manual result reporting in Sbarter: players cannot submit a result themselves.
 - Retries are safe: `sessionId` + `matchId` is the idempotency key. The same result sent again answers `202`.

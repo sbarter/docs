@@ -74,7 +74,7 @@ flowchart TD
   P1 --> P3{"Code redeemed for every player<br/>and matchId is the registered one?"}
   P3 -- "no" --> P4["409 GI0034 or 409<br/>nothing settled, do not retry"]
   P3 -- "yes" --> P5["202: result settled,<br/>challenge completed"]
-  P2 --> P7["202: match closed without a winner"]
+  P2 --> P7["202: match voided,<br/>both stakes refunded"]
 
   P5 --> E1["Player returns to the app,<br/>challenge card refreshes"]
   P7 --> E1

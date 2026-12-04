@@ -1001,6 +1001,10 @@ paths:
         using `sessionId + matchId` as the idempotency key.
 
 
+        `voided` and `failed` void the match: nobody wins and both stakes are refunded. They are
+        not a draw; send `draw` only for a match that ended level.
+
+
         Web games: `matchId` must be the id you returned when Sbarter registered the session, and
         each player is identified by their `playerId` (in both `providerUserId` and `internalId`).
         A result with another `matchId` is refused with `409`. A `win` or `draw` is accepted only
@@ -1360,6 +1364,9 @@ components:
     GameResultStatus:
       type: string
       enum: [win, draw, failed, voided]
+      description: >
+        `win` pays the winner, `draw` settles the match as a draw, `failed` and `voided` void the
+        match and refund both stakes.
 
     PlayerGameResult:
       type: object
