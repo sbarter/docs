@@ -26,6 +26,7 @@ Sbarter orchestrates the competition while the game studio operates the game and
 | Challenge notifications | Sbarter → Game studio | `POST /v1/challenge/creation`, `/invite`, `/acceptance`, `/await-opponent`, `/completion` |
 | Retrieve a player profile snapshot | Sbarter → Game studio | `POST /v1/sbarter/gamer/profile` (published, not called in the current Level 3 flow) |
 | Register a game session | Sbarter → Game studio | `POST /v1/session` |
+| Cancel a registered game session (challenge voided or failed) | Sbarter → Game studio | `POST /v1/session/cancel` |
 | Submit contest results | Game studio → Sbarter | `POST /v1/webhooks/game-studio/match-result` |
 
 See **API Reference** in the left navigation for the authoritative request and response schemas.

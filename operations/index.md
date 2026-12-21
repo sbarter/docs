@@ -20,6 +20,7 @@ Cache the access token in the studio backend, respect `expires_in` and request a
 - For [`POST /v1/session`](/client/session/paths/~1v1~1session/post), use the supplied `sessionId` as the stable registration key. Processing a retry must not create a second game session for the same logical request.
 - For result callbacks, correlate duplicate deliveries using the identifiers documented by the [result operation](/server/webhook/postmatchresultwebhook).
 - Distinguish an identical retry from a conflicting payload: answer a repeated `POST /v1/session` with the same payload `200`, and the same `sessionId` with a different payload `409`.
+- For [`POST /v1/session/cancel`](/client/session/paths/~1v1~1session~1cancel/post), answer `200` whether it is the first cancellation or a repeat, and `404` for a `sessionId` you never registered; Sbarter treats both as delivered and retries any other answer for about a day.
 - For `POST /v1/sbarter/gamer/validate/in-app`, Sbarter may send the same request again, with the same `requestId` and `expiresAt`; treat it as the same attempt. Your decision on a `requestId` is final: a repeat is answered `409` and changes nothing.
 
 ## Sbarter calls to your API
