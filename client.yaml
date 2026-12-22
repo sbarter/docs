@@ -152,8 +152,14 @@ paths:
         `playerId` is an opaque id Sbarter issues per player and per studio. It never changes for
         that player, it is not the player's Sbarter user id, and another studio gets a different
         one for the same player. Use it as the account's key: from now on it is the player's
-        `providerUserId` in every call, in both directions. No personal data is sent and none is
-        expected back.
+        `providerUserId` in every call, in both directions.
+
+
+        Next to it Sbarter tells you who the player is and which Sbarter game is being added:
+        `sbarterId` (the player's Sbarter user id), `username` (their Sbarter username; the two
+        always come together) and `sbarterGameId` (the game's id in Sbarter's catalogue). They are
+        optional: ignore them if you do not need them. A repeat for the same `playerId` may carry
+        another `sbarterGameId` (the player added another of your games) or a newer `username`.
 
 
         Idempotent on `playerId`: a repeat for an account that exists answers `200` and changes
@@ -180,6 +186,42 @@ paths:
         "500":
           description: Internal server error
 
+  /v1/sbarter/gamer/update:
+    post:
+      tags: [Web Game - Player Provisioning]
+      summary: Take a provisioned player's new Sbarter username
+      operationId: updatePlayer
+      description: >
+        Web games only. Sbarter calls this when a player you provisioned renames themselves in
+        Sbarter, once per studio, so your game shows the new name.
+
+
+        `updatedAt` orders the updates: keep the newest and ignore an update older than the one you
+        hold, still answering `200`. A repeat or a late delivery is therefore safe. Answer `404`
+        for a `playerId` you do not know; Sbarter does not retry it. A backend without this
+        endpoint keeps working: Sbarter logs the miss and moves on.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlayerRequest'
+      responses:
+        "200":
+          description: The update was applied, or a newer one is already held
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid API key
+        "404":
+          description: No account with this playerId
+        "429":
+          description: Too many requests
+        "500":
+          description: Internal server error
+
   /v1/session:
     post:
       tags: [Session]
@@ -192,6 +234,9 @@ paths:
         begins. For web games, both players were provisioned instead
         (`POST /v1/sbarter/gamer/provision`), and each player's `internalId` and `providerUserId`
         both carry that player's `playerId`.
+        Every player also carries `sbarterId` (Sbarter user id) and `username` (Sbarter username),
+        so the game can show both players' names. They describe the player and are not part of
+        the "same effective payload": a username may change between two retries.
         Players are listed by seat: seat 1 (the challenge creator) first, seat 2 second. The seat
         is what a redeemed launch code later authorises.
         The response carries the Game Studio's own id of the match (`matchId`). It is required for
@@ -201,8 +246,9 @@ paths:
         `sessionId` acts as the idempotency key for repeated registration attempts.
         Repeated calls with the same `sessionId` and the same effective payload must be
         treated as safe retries.
-        The current Level 3 contract does not define a later Sbarter -> Game Studio
-        session-cancellation callback.
+        If Sbarter voids or fails the challenge after registration, it calls
+        `POST /v1/session/cancel` with the same `sessionId`: close the match and send no result
+        for it.
       security:
         - ApiKeyAuth: []
       requestBody:
@@ -230,6 +276,43 @@ paths:
           description: Missing or invalid API key
         "409":
           description: SessionId already exists with a conflicting payload
+        "429":
+          description: Too many requests
+        "500":
+          description: Internal server error
+
+  /v1/session/cancel:
+    post:
+      tags: [Session]
+      summary: Cancel a registered game session
+      operationId: cancelSession
+      description: >
+        Sbarter voided or failed the challenge after `POST /v1/session` registered the match: the
+        players will not play it out, every pledge is refunded (`voided`) or the challenge could
+        not be settled (`failed`). Close the match, let no player into it and send no result for
+        it; a result you already sent stands. `sessionId` is the same idempotency key the
+        registration carried, `matchId` your own id of the match as you returned it. Answer
+        `200` whether this is the first cancellation or a repeat, and `404` for a `sessionId`
+        you never registered; Sbarter treats both as delivered and retries any other answer with
+        a widening gap for about a day. Sbarter does not call this for a match that was
+        completed, nor for a challenge cancelled before the match was registered.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCancelRequest'
+      responses:
+        "200":
+          description: Match cancelled, or already cancelled
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid API key
+        "404":
+          description: No session registered under this sessionId
         "429":
           description: Too many requests
         "500":
@@ -430,6 +513,17 @@ components:
         providerUserId:
           type: string
           description: The player's linked account identifier in the Game Studio.
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, so the game can show both players without asking
+            Sbarter. Optional; may be empty if Sbarter does not know it yet.
+          example: "alice"
 
     ChallengeNotificationRequest:
       type: object
@@ -534,6 +628,17 @@ components:
           type: string
           description: Sbarter internal player identifier used to map provider-side players back to the correct Sbarter user.
           example: "user-12345"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, so the game can show both players without asking
+            Sbarter. Optional; may be empty if Sbarter does not know it yet.
+          example: "alice"
 
     ProvisionPlayerRequest:
       type: object
@@ -544,12 +649,85 @@ components:
           format: uuid
           description: >-
             Opaque Sbarter id of the player at your studio. Stable for this player, different at
-            every studio, never the Sbarter user id. Use it as the account's providerUserId.
+            every studio, never the Sbarter user id (that one is `sbarterId`). Use it as the
+            account's providerUserId.
           example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
         providerGameId:
           type: string
           description: Stable provider-side game identifier of the web game.
           example: "some-web-game"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id. Optional; always sent together with `username`.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: >-
+            The player's Sbarter username, to show in the game. Optional; may be empty if Sbarter
+            does not know it yet.
+          example: "alice"
+        sbarterGameId:
+          type: string
+          format: uuid
+          description: The game's id in Sbarter's catalogue, next to your own `providerGameId`. Optional.
+          example: "0196f4a0-0000-7000-8000-00000000c0de"
+
+    UpdatePlayerRequest:
+      type: object
+      required: [playerId, username, updatedAt]
+      properties:
+        playerId:
+          type: string
+          format: uuid
+          description: The id the player was provisioned under.
+          example: "8a4f1c2e-5b6d-4e7f-9a0b-1c2d3e4f5a6b"
+        sbarterId:
+          type: string
+          format: uuid
+          description: The player's Sbarter user id.
+          example: "019f0000-0000-7000-8000-0000000000a1"
+        username:
+          type: string
+          description: The player's new Sbarter username.
+          example: "johnny"
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the username changed at Sbarter. Keep the newest; ignore an older one.
+          example: "2026-12-04T12:00:00Z"
+
+    SessionCancelRequest:
+      type: object
+      required: [sessionId, providerGameId, reason, cancelledAt]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+          description: The sessionId the registration carried.
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        matchId:
+          type: string
+          description: Your own id of the match, as you returned it from the registration. Absent when you returned none.
+          example: "match-7f3a91"
+        challengeId:
+          type: string
+          format: uuid
+          description: Sbarter challenge the session belongs to.
+        providerGameId:
+          type: string
+          description: Stable provider-side game identifier.
+          example: "chess game"
+        reason:
+          type: string
+          enum: [voided, failed, expired]
+          description: >-
+            `voided`: the challenge was voided and every pledge is refunded. `failed`: Sbarter
+            could not settle the challenge. `expired`: the match was not played within its window.
+        cancelledAt:
+          type: string
+          format: date-time
+          description: When Sbarter cancelled the match.
 
     SessionCreateResponse:
       type: object

@@ -227,7 +227,7 @@
           <h2>Before the first match</h2>
           <ul class="rules">
             <li><strong>Launch URL.</strong> The HTTPS page the app opens for your game, per environment, given to Sbarter at onboarding. Only HTTPS origins you registered are allowed in the WebView. It is not your website link.</li>
-            <li><strong>Client credentials</strong> with <code>launch.redeem</code> and <code>webhook.write</code>, created in the Sbarter web portal. The token's <code>scope</code> claim shows what you hold.</li>
+            <li><strong>Client credentials</strong> with <code>webhook.write</code>, created in the Sbarter web portal. The token's <code>scope</code> claim shows what you hold.</li>
             <li><strong>Base URL and API key</strong> for Sbarter &rarr; studio calls, entered in the Studio Web Portal, as for every Level 3 game.</li>
           </ul>
         </article>
@@ -272,7 +272,7 @@ sequenceDiagram
         <article class="section">
           <h2>Player accounts</h2>
           <ul class="rules">
-            <li><code>playerId</code> is an opaque UUID per player <strong>and per studio</strong>: stable for that player, different at every studio, never the Sbarter user id. No personal data comes with it.</li>
+            <li><code>playerId</code> is an opaque UUID per player <strong>and per studio</strong>: stable for that player, different at every studio, never the Sbarter user id. Next to it come the player's Sbarter user id (<code>sbarterId</code>), Sbarter username (<code>username</code>) and the Sbarter game id (<code>sbarterGameId</code>), all optional.</li>
             <li>Use it as the account key. From then on it is the player's <code>providerUserId</code> in every call, both ways.</li>
             <li>The call is idempotent on <code>playerId</code>: <code>201</code> the first time, <code>200</code> and no change on a repeat. Sbarter repeats it after a timeout or a 5xx.</li>
           </ul>
@@ -306,7 +306,7 @@ sequenceDiagram
             <tr><th>Status</th><th>Meaning</th><th>What to do</th></tr>
             <tr><td><code>467</code> <code>GI0030</code></td><td>Unknown, expired or used code, a code for a game that is not yours, or a verifier that does not match - one answer for all, so codes cannot be probed</td><td>Show a way back to the app; the player taps Start match again</td></tr>
             <tr><td>400</td><td>Body does not match the schema</td><td>Fix the request</td></tr>
-            <tr><td>401 / 403</td><td>Token missing or expired / no <code>launch.redeem</code>, or no <code>User-Agent</code> (HTML body)</td><td>Fix credentials</td></tr>
+            <tr><td>401 / 403</td><td>Token missing or expired / token of another studio, or no <code>User-Agent</code> (HTML body)</td><td>Fix credentials</td></tr>
             <tr><td>503</td><td>Sbarter temporarily unavailable</td><td>Retry with the same code while it is valid</td></tr>
           </table>
           <p>Do not repeat a redeem that may have succeeded: the code is consumed. If the answer was lost, the player gets a new code by tapping Start match again.</p>
@@ -318,7 +318,7 @@ sequenceDiagram
             <li>Send it to the <code>webhookUrl</code> of the registration, as for any Level 3 game.</li>
             <li><code>matchId</code> must be the one you returned at registration; another one is refused with <code>409</code>.</li>
             <li>Identify each player by their <code>playerId</code> in <code>providerUserId</code> and <code>internalId</code>.</li>
-            <li>A <code>win</code> or <code>draw</code> is accepted only after you redeemed a launch code for <strong>every</strong> player of the match. Otherwise it is refused with <code>409</code> <code>GI0034</code> and nothing is settled; <code>voided</code> and <code>failed</code> need no redeem.</li>
+            <li>A <code>win</code> or <code>draw</code> is accepted only after you redeemed a launch code for <strong>every</strong> player of the match. Otherwise it is refused with <code>409</code> <code>GI0034</code> and nothing is settled; <code>voided</code> and <code>failed</code> need no redeem. They void the match and refund both stakes; they are not a draw.</li>
             <li>Send it before <code>expiresAt</code>. A match with no accepted result by then is voided and both stakes are refunded; a later result is not paid out.</li>
             <li>Your result is <strong>final</strong>: web games have no dispute and no manual result reporting in Sbarter. Retries are safe on <code>sessionId</code> + <code>matchId</code>.</li>
           </ul>

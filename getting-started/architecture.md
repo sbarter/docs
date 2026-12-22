@@ -21,6 +21,8 @@ Sbarter orchestrates the competition while the game studio operates the game and
 | Create or reuse a player account | Redeem | Sbarter → Game studio | `POST /v1/sbarter/gamer/provision` |
 | Open the game page with a launch code | Redeem | Sbarter app → Game studio page | `POST <your launch URL>` |
 | Redeem a launch code | Redeem | Game studio → Sbarter | `POST /v1/game-launches/redeem` |
+| Take a player's new username | Redeem | Sbarter → Game studio | `POST /v1/sbarter/gamer/update` |
+| Look up one of your players | Redeem | Game studio → Sbarter | `GET /v1/players/{playerId}` |
 | Generate an account-linking deep link | In-app | Game studio → Sbarter | `POST /v1/linking/deeplink/generate` |
 | Check game-account linking status | In-app | Game studio → Sbarter | `POST /v1/linking/status` |
 | Request in-game linking confirmation | In-app | Sbarter → Game studio | `POST /v1/sbarter/gamer/validate/in-app` |
@@ -31,6 +33,7 @@ Sbarter orchestrates the competition while the game studio operates the game and
 | Open challenge creation in Sbarter from the game | Both | Game studio → Sbarter | `POST /v1/challenges/deeplink/generate` |
 | Challenge notifications | Both | Sbarter → Game studio | `POST /v1/challenge/creation`, `/invite`, `/acceptance`, `/await-opponent`, `/completion` |
 | Register a game session | Both | Sbarter → Game studio | `POST /v1/session` |
+| Cancel a registered game session (challenge voided or failed) | Both | Sbarter → Game studio | `POST /v1/session/cancel` |
 | Submit contest results | Both | Game studio → Sbarter | `POST /v1/webhooks/game-studio/match-result` |
 
 See **API Reference** in the left navigation for the authoritative request and response schemas.

@@ -57,6 +57,7 @@ Host `https://partners.<env>.sbarter.com/<slug>`, bearer token from the client c
 | `POST /realms/studio_investor/protocol/openid-connect/token` (token URL) | — | Both | Get a token; reuse it until it expires |
 | [`GET /v1/auth/check`](/server) | any | Both | After setup and after every credential rotation |
 | [`POST /v1/game-launches/redeem`](/server/web-game-launch) | any | Redeem | Your launch page received a code |
+| [`GET /v1/players/{playerId}`](/server/vgp-players/getplayer) | any | Redeem | Look up one of your players: Sbarter id, username, avatar, country, your games in their library |
 | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook) | `webhook.write` | Both | A match ended (send it to the `webhookUrl` of the session) |
 | `POST /v1/linking/in-app/{requestId}` | `linking.write` | In-app | The player answered an in-app linking request |
 | `POST /v1/linking/deeplink/generate` | `linking.deeplink.write` | In-app | Link a player from inside your game |
@@ -72,7 +73,9 @@ Your base URL from the Studio Web Portal, header `X-API-Key`.
 | Endpoint | Flow | When |
 | --- | --- | --- |
 | [`POST /v1/sbarter/gamer/provision`](/client/web-game-player-provisioning) | Redeem | Before a player's first match in your game |
+| [`POST /v1/sbarter/gamer/update`](/client/web-game-player-provisioning) | Redeem | A provisioned player renamed themselves in Sbarter (optional) |
 | [`POST /v1/session`](/client/session/paths/~1v1~1session/post) | Both | Both players are ready; register the match |
+| [`POST /v1/session/cancel`](/client/session/paths/~1v1~1session~1cancel/post) | Both | Sbarter voided or failed the challenge after the match was registered; close it and send no result |
 | `POST /v1/sbarter/gamer/validate/in-app` | In-app | A player starts linking in the Sbarter app |
 | `POST /v1/sbarter/gamer/profile` | In-app | Read the linked player's profile snapshot |
 | `POST /v1/challenge/creation`, `/invite`, `/acceptance`, `/await-opponent`, `/completion` | Both | Challenge lifecycle events, for your information |
