@@ -14,7 +14,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.resolve(import.meta.dirname, '.src');
 const BASE = '/docs/';
 
-const CONTENT_DIRS = ['getting-started', 'guides', 'flowcharts', 'app-manual', 'api', 'operations', 'testing', 'images', 'assets'];
+const CONTENT_DIRS = ['getting-started', 'redeem-flow', 'in-app-flow', 'guides', 'flowcharts', 'app-manual', 'api', 'operations', 'testing', 'images', 'assets'];
 const ROOT_PAGES = ['index.md'];
 // Published as plain files next to the site, so links that worked on the old GitHub page keep working.
 const PUBLIC_FILES = [

@@ -1,14 +1,19 @@
 # Integration Status & Open Decisions
 
+> **Common to both flows.** This page applies to the [Redeem Flow](../redeem-flow/index.md) (web games in the Sbarter app) and the [In-App Flow](../in-app-flow/index.md) (your own app with account linking).
+
 This page separates **published API operations**, **documented integration patterns**, and **capabilities whose contracts or production policies are not yet final**. A published OpenAPI operation does not by itself establish that an end-to-end publisher flow is production-ready.
 
 ## Published API surface
 
 | Operation group | Contract |
 | --- | --- |
-| Credential check, linking deep-link generation, linking status and in-app linking decision | [Sbarter API](/server) |
+| Credential check | [Sbarter API](/server) |
+| Redeem flow: launch-code redemption | [Sbarter API](/server) |
+| Redeem flow: player provisioning and the launch page | [Game Studio API](/client) |
+| In-app flow: linking deep-link generation, linking status and in-app linking decision | [Sbarter API](/server) |
 | Games, challenge settings, active challenges, challenge types and challenge-creation deep link | [Sbarter API](/server) |
-| In-app linking validation, session registration and challenge notifications | [Game Studio API](/client) |
+| Session registration and challenge notifications (both flows); in-app linking validation (in-app flow) | [Game Studio API](/client) |
 | Studio profile retrieval (published, not called in the current Level 3 flow) | [Game Studio API](/client) |
 | Game-server result submission | [Sbarter API](/server) |
 

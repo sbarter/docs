@@ -1,5 +1,7 @@
 # Notifications & Deep Linking
 
+> **In-app flow.** This guide is part of the [In-App Flow](../in-app-flow/index.md): your own app or PC game, with account linking. Only the [challenge notifications](#published-challenge-notifications) and challenge creation from the game also apply to the [Redeem Flow](../redeem-flow/index.md) (web games inside the Sbarter app).
+
 This guide explains how a **Video Game Studio** can direct players into Sbarter and, subject to an agreed integration, surface competition messages and one-tap actions that return players to their assigned contest in the **Video Game**.
 
 The guiding principle is simple: **Sbarter manages challenges, tournaments, stakes and competition decisions; the Video Game Studio provides game identity, gameplay and optional surfaces for links and messages.** A Studio should not need to reproduce Sbarter's contest-management screens.
@@ -43,7 +45,7 @@ The link is single use and lives at most **15 minutes**; read `expiresAt` from t
 | --- | --- | --- |
 | [`POST /v1/linking/deeplink/generate`](/server/vgp-deeplink/generatelinkingdeeplink) | Video Game Studio → Sbarter | Generates an account-linking deep link for a game account. The Studio can present or distribute it through an agreed channel. |
 | [`POST /v1/linking/status`](/server/vgp-link-status) | Video Game Studio → Sbarter | Checks the account-link status for a publisher-side identity. |
-| [`POST /v1/challenges/deeplink/generate`](/server/vgp-deeplink/generatechallengedeeplink) | Video Game Studio → Sbarter | Generates a link that opens challenge creation in Sbarter, prefilled with the player's choices. |
+| [`POST /v1/challenges/deeplink/generate`](/server/vgp-challenges/generatechallengedeeplink) | Video Game Studio → Sbarter | Generates a link that opens challenge creation in Sbarter, prefilled with the player's choices. |
 
 The linking deep link takes an optional `destination`: an open challenge or tournament of the same game. A `challenge` destination needs an already-linked player (`403` otherwise), and a private challenge needs an invitation (`403` otherwise); a destination that fails the checks is a `404` and no link is minted. Do not assume the generation endpoint produces links into provisioned game sessions; that requires an extension of the contract.
 

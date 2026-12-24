@@ -1,5 +1,7 @@
 # 1v1 Challenge Integration
 
+> **In-app flow.** This guide is part of the [In-App Flow](../in-app-flow/index.md): your own app or PC game, with account linking. Building a web game that runs inside the Sbarter app? Read the [Redeem Flow](../redeem-flow/index.md) instead.
+
 This guide describes the player and system journey for a **1v1 skill-based challenge** between two players whose Video Game accounts are already linked to Sbarter. It is based on the supplied *1v1 and tournament player journey v8* design. **Product decisions in that journey are not necessarily capabilities of every integrated Video Game.**
 
 > **Integration status:** Sbarter's published API contracts cover challenge creation from the game, the challenge notifications (creation, invitation, acceptance, opponent waiting, completion), registration of a two-player game session and receipt of a game-server result. One-tap launch into a provisioned contest, presence lookup and some exception rules are **proposed / under development** and require an agreed implementation with the Video Game Studio.
@@ -19,7 +21,7 @@ This guide describes the player and system journey for a **1v1 skill-based chall
 
 | Stage | What happens | Responsible system | Published API / status |
 | --- | --- | --- | --- |
-| Create challenge | Player A selects mode, stake, how long the challenge remains open and contest completion window. | Sbarter; optionally Studio | Sbarter application flow; no publisher API call required. From the game: [`POST /v1/challenges/deeplink/generate`](/server/vgp-deeplink/generatechallengedeeplink) opens creation prefilled with the format (`gameSettingsId` from `GET /v1/games/{gameUUID}/settings`), `type`, `pledge` and `availability`; the player confirms in Sbarter. Sbarter then sends `POST /v1/challenge/creation` with the creator. **Published**. |
+| Create challenge | Player A selects mode, stake, how long the challenge remains open and contest completion window. | Sbarter; optionally Studio | Sbarter application flow; no publisher API call required. From the game: [`POST /v1/challenges/deeplink/generate`](/server/vgp-challenges/generatechallengedeeplink) opens creation prefilled with the format (`gameSettingsId` from `GET /v1/games/{gameUUID}/settings`), `type`, `pledge` and `availability`; the player confirms in Sbarter. Sbarter then sends `POST /v1/challenge/creation` with the creator. **Published**. |
 | Hold stake | Sbarter checks eligibility and balance and places Player A's stake in escrow. | Sbarter | Internal platform workflow. |
 | Discover or invite | Open challenges appear in Sbarter. Private invites target a selected Video Game player; optional studio-side messages can point to Sbarter. | Sbarter; optionally Studio | Sbarter → Studio [`POST /v1/challenge/invite`](/client) with the invited players: **Published**. `GET /v1/challenges` lists the active challenges in your games. |
 | Accept challenge | Player B accepts in Sbarter and the matching stake is held. For an open challenge, Player A confirms or rejects B; private invited opponents do not require another confirmation in the source flow. | Sbarter | Sbarter → Studio [`POST /v1/challenge/acceptance`](/client), players creator first: **Published**. |

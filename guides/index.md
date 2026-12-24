@@ -1,5 +1,7 @@
 # Integration Overview
 
+> **Common to both flows.** This overview covers the [Redeem Flow](../redeem-flow/index.md) (web games in the Sbarter app) and the [In-App Flow](../in-app-flow/index.md) (your own app with account linking). If you know your flow, start on its page.
+
 This section explains how a video game publisher connects its game services to Sbarter so players can link accounts, enter skill-based competitions, play contests in the publisher's game and receive results and rewards through Sbarter.
 
 Sbarter owns the competition experience for skill-based contests with real stakes. The VGP owns the game, the game accounts and the authoritative game-server data. Players find, create, accept and join challenges or tournaments in the Sbarter app, including when they arrive through a link displayed inside the game.
@@ -31,21 +33,21 @@ The published OpenAPI contracts currently specify the account-linking, game and 
 
 ## API ownership and direction
 
-| Operation | Direction | Published endpoint |
-| --- | --- | --- |
-| Check credentials end to end | Publisher → Sbarter | `GET /v1/auth/check` |
-| Generate a linking deep link | Publisher → Sbarter | `POST /v1/linking/deeplink/generate` |
-| Check linking status | Publisher → Sbarter | `POST /v1/linking/status` |
-| Request user linking confirmation | Sbarter → Publisher | `POST /v1/sbarter/gamer/validate/in-app` |
-| Complete a linking decision | Publisher → Sbarter | `POST /v1/linking/in-app/{requestId}` |
-| Retrieve game-player profile | Sbarter → Publisher | `POST /v1/sbarter/gamer/profile` (not called in the current Level 3 flow) |
-| List games, challenge settings, active challenges and challenge types | Publisher → Sbarter | `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
-| Open challenge creation from the game | Publisher → Sbarter | `POST /v1/challenges/deeplink/generate` |
-| Notify challenge creation, invitation, acceptance, opponent waiting and completion | Sbarter → Publisher | `POST /v1/challenge/creation`, `/invite`, `/acceptance`, `/await-opponent`, `/completion` |
-| Register a game session | Sbarter → Publisher | `POST /v1/session` |
-| Submit contest result | Publisher → Sbarter | `POST /v1/webhooks/game-studio/match-result` |
-| Web games: create or reuse a player account | Sbarter → Publisher | `POST /v1/sbarter/gamer/provision` |
-| Web games: redeem a player's launch code | Publisher → Sbarter | `POST /v1/game-launches/redeem` |
+| Operation | Flow | Direction | Published endpoint |
+| --- | --- | --- | --- |
+| Check credentials end to end | Both | Publisher → Sbarter | `GET /v1/auth/check` |
+| Register a game session | Both | Sbarter → Publisher | `POST /v1/session` |
+| Submit contest result | Both | Publisher → Sbarter | `POST /v1/webhooks/game-studio/match-result` |
+| List games, challenge settings, active challenges and challenge types | Both | Publisher → Sbarter | `GET /v1/games`, `GET /v1/games/{gameUUID}/settings`, `GET /v1/challenges`, `GET /v1/challenges/types` |
+| Open challenge creation from the game | Both | Publisher → Sbarter | `POST /v1/challenges/deeplink/generate` |
+| Notify challenge creation, invitation, acceptance, opponent waiting and completion | Both | Sbarter → Publisher | `POST /v1/challenge/creation`, `/invite`, `/acceptance`, `/await-opponent`, `/completion` |
+| Create or reuse a player account | Redeem | Sbarter → Publisher | `POST /v1/sbarter/gamer/provision` |
+| Redeem a player's launch code | Redeem | Publisher → Sbarter | `POST /v1/game-launches/redeem` |
+| Generate a linking deep link | In-app | Publisher → Sbarter | `POST /v1/linking/deeplink/generate` |
+| Check linking status | In-app | Publisher → Sbarter | `POST /v1/linking/status` |
+| Request user linking confirmation | In-app | Sbarter → Publisher | `POST /v1/sbarter/gamer/validate/in-app` |
+| Complete a linking decision | In-app | Publisher → Sbarter | `POST /v1/linking/in-app/{requestId}` |
+| Retrieve game-player profile | In-app | Sbarter → Publisher | `POST /v1/sbarter/gamer/profile` (not called in the current Level 3 flow) |
 
 See **API Reference → Sbarter API** and **API Reference → Game Studio API** for the authoritative schemas, parameters, authentication and response definitions.
 
@@ -57,12 +59,20 @@ See **API Reference → Sbarter API** and **API Reference → Game Studio API** 
 
 ## Integration Guides
 
+**Redeem flow** ([overview](../redeem-flow/index.md))
+
+- **[Web Game Launch](./web-game-launch/):** Games played inside the Sbarter app: player provisioning, match registration, launch codes and results.
+
+**In-app flow** ([overview](../in-app-flow/index.md))
+
 - **[Account Linking](./account-linking/):** Two generic onboarding journeys, published API mapping, conflict handling and open decisions.
 - **[1v1 Challenge Integration](./one-v-one/):** Challenge creation, acceptance, contest creation, play, results and settlement.
 - **[Tournament Integration](./tournaments/):** Registration, brackets, rounds, game launch and reward handling.
-- **[Game Results & Reconciliation](./game-results/):** Server-authoritative results, missing-result paths and recovery rules.
 - **[Notifications & Deep Linking](./notifications/):** Deep links, challenge notifications and one-tap journeys between the app and game.
-- **[Web Game Launch](./web-game-launch/):** Games played inside the Sbarter app: player provisioning, match registration, launch codes and results.
+
+**Both flows**
+
+- **[Game Results & Reconciliation](./game-results/):** Server-authoritative results, missing-result paths and recovery rules.
 
 ## Integration status and assumptions
 
@@ -79,4 +89,4 @@ See **API Reference → Sbarter API** and **API Reference → Game Studio API** 
 
 > **Source and scope:** These guides map the account-onboarding and competition journey design flows to the currently published API contracts. The flows contain agreed product intentions, assumptions and items awaiting Video Game Studio confirmation. An item appearing in a flow does not imply that its API has already been implemented.
 
-**Next:** [Account Linking](./account-linking/).
+**Next:** the [Redeem Flow](../redeem-flow/index.md) or the [In-App Flow](../in-app-flow/index.md).

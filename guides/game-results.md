@@ -1,5 +1,7 @@
 # Game Results & Reconciliation
 
+> **Common to both flows.** The result webhook, its fields and its idempotency apply to the [Redeem Flow](../redeem-flow/index.md) and the [In-App Flow](../in-app-flow/index.md). The missing-result, presence and tournament manual-result rules below describe the in-app flow. In the redeem flow the result is final: `win` / `draw` need a redeemed launch code for every player (`409` `GI0034`), and a match with no result by `expiresAt` is voided and refunded. See [Web Game Launch](./web-game-launch.md).
+
 This guide explains how a **Video Game Studio** reports authoritative contest results to Sbarter and how the proposed competition journeys resolve contests when no reliable game-server result is received. It applies to both standalone **1v1 challenges** and individual two-player **tournament contests**.
 
 > **Integration status:** The contest-result webhook is defined in the published Sbarter API. Studio-side result lookup, login/presence evidence, finality reconciliation and manual tournament result workflows are **not specified by the current published OpenAPI contracts**. The exception rules below come from the supplied player journey v8 and remain subject to product and Studio implementation agreement.

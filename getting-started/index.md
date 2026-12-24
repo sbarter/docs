@@ -2,14 +2,21 @@
 
 Integrating a video game with Sbarter involves **two API directions**: your backend calls the [Sbarter API](/server), while Sbarter calls the [Game Studio API](/client) hosted by your team.
 
+## Choose your flow first
+
+- **[Redeem Flow](../redeem-flow/index.md):** a web game in a WebView inside the Sbarter app; Sbarter provisions the player, your backend redeems a launch code.
+- **[In-App Flow](../in-app-flow/index.md):** your own app or PC game; the player links their existing account. The stages below follow this flow.
+
+Not sure? [Compare the flows](./quickstart.md).
+
 ## Recommended reading order
 
 1. [Introduction](./introduction.md): Understand the player experience and the integration scope.
 2. [Integration Model](./architecture.md): Identify which party owns each part of the lifecycle.
 3. [Environments & Credentials](./authentication.md): Obtain Studio Web Portal access, generate OAuth credentials and secure the API-to-API connection.
-4. [Quick Start](./quickstart.md): Follow the implementation and validation steps.
+4. [Choose Your Flow](./quickstart.md), then your flow's overview: Follow the implementation and validation steps.
 
-## Integration at a glance
+## Integration at a glance (in-app flow)
 
 | Stage | Your next action | Further information |
 | --- | --- | --- |

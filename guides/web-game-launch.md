@@ -1,5 +1,7 @@
 # Web Game Launch
 
+> **Redeem flow.** This guide is part of the [Redeem Flow](../redeem-flow/index.md): web games inside the Sbarter app, no account linking. Players use your own app or PC game? Read the [In-App Flow](../in-app-flow/index.md) instead.
+
 A web game is played inside the Sbarter app: when both players are ready, each taps **Start match** and the app opens your game page in its WebView. The player has one login, the Sbarter one. They never sign up in your game and never link an account; Sbarter creates the game account for them, server to server.
 
 This guide is everything your studio implements for a web game. The step-by-step sequence is on the [Web Game Launch Flow](/level-3-web-game-launch-flow.html) page.
@@ -14,10 +16,12 @@ This guide is everything your studio implements for a web game. The step-by-step
 | Game page that receives the launch | Sbarter app WebView → your page | [`POST <your launch URL>`](/client/web-game-launch), form fields `launchCode`, `codeVerifier` |
 | Redeem the launch code | Your backend → Sbarter | [`POST /v1/game-launches/redeem`](/server/web-game-launch), any valid token (no scope) |
 | Report the result | Your backend → Sbarter | [`POST /v1/webhooks/game-studio/match-result`](/server/webhook/postmatchresultwebhook), scope `webhook.write` |
+| Close a match Sbarter cancelled | Sbarter → your backend | [`POST /v1/session/cancel`](/client/session/paths/~1v1~1session~1cancel/post) |
+| Look up one of your players (optional) | Your backend → Sbarter | [`GET /v1/players/{playerId}`](/server/vgp-players/getplayer), any valid token (no scope) |
 
 ## Before the first match
 
-- **Launch URL.** Give Sbarter the HTTPS page the app opens for your game, per environment. Only HTTPS origins you registered are allowed in the WebView. It is not your website link.
+- **Launch URL and game id.** Give Sbarter the HTTPS page the app opens for your game, per environment, and your `providerGameId` for each game. The launch URL is not your website link.
 - **Client credentials** with the scope `webhook.write`, created in the Sbarter web portal. Check the `scope` claim of the issued token.
 - **Base URL and API key** for Sbarter → studio calls, entered in the Studio Web Portal, as for every Level 3 game.
 
@@ -31,7 +35,7 @@ Sbarter calls `POST /v1/sbarter/gamer/provision` with a `playerId` and your `pro
   "providerGameId": "some-web-game",
   "sbarterId": "019f0000-0000-7000-8000-0000000000a1",
   "username": "alice",
-  "sbarterGameId": "27b73018-26e7-47ee-8c1b-ca137feafeef"
+  "sbarterGameId": "0196f4a0-0000-7000-8000-00000000c0de"
 }
 ```
 
@@ -39,6 +43,7 @@ Sbarter calls `POST /v1/sbarter/gamer/provision` with a `playerId` and your `pro
 - Use it as the account key. From then on it is the player's `providerUserId` in every call, both ways.
 - `sbarterId` (the player's Sbarter user id) and `username` (their Sbarter username) say who the player is at Sbarter; they always come together. `sbarterGameId` is the game's id in Sbarter's catalogue, next to your `providerGameId`. All three are optional: a backend that ignores them keeps working, and `username` may be empty if Sbarter does not know it yet.
 - The call is idempotent on `playerId`: create the account the first time (`201`), answer `200` on a repeat. A repeat may carry another `sbarterGameId` (the player added another of your games) or a newer `username`. Sbarter repeats the call after a timeout or a 5xx.
+- You can read what Sbarter knows about a player at any time with `GET /v1/players/{playerId}`: Sbarter id, username, avatar, country and which of your games are in their library. Any valid token of your studio may call it; an unknown id answers `404`.
 
 When a provisioned player renames themselves in Sbarter, Sbarter calls `POST /v1/sbarter/gamer/update`:
 
@@ -103,6 +108,8 @@ When a player taps **Start match**:
    The redeem is also how Sbarter learns that the player opened your game: from the first redeem on, the player counts as **joined**, and their opponent sees it in the app and gets a "has joined" notification. A player whose code you never redeemed has not joined, whatever happened in your game.
 5. Start a session for that seat (for example a `Secure`, `HttpOnly` cookie scoped to your host) and redirect to a clean game URL without the code.
 
+The WebView follows page navigations only to the origin of your launch URL and to the origin your launch **first** redirects to. Serve the game page from one of these two: a second redirect to a third host is blocked and the game does not open. Scripts, images, API and WebSocket calls to other hosts are not affected.
+
 Rules for your side:
 
 - **Trust only the redeem answer.** A match id, player id or seat in a page URL identifies nothing. A copied game URL must not let anyone in.
@@ -126,7 +133,7 @@ Do not retry a redeem that may have succeeded: a code works once. If your backen
 
 ## 4. Return to the app
 
-The app closes the WebView when your game navigates to the return address agreed at onboarding, and always offers a **Back to challenge** action. Use the return navigation only to close the WebView; it carries no result.
+When the match is over, navigate the WebView to `sbarter://web-game/close`; a GET to `/web-game/close` on your own host works too. The app closes the WebView and refreshes the challenge, and it always offers its own **Back to challenge** action. Use the return navigation only to close the WebView; it carries no result.
 
 ## 5. Result
 
@@ -149,6 +156,25 @@ Send the result to the `webhookUrl` from the registration (`POST /v1/webhooks/ga
 | `401` / `403` | Token missing or expired / no `webhook.write` scope | Fix credentials |
 | `404` | No session with this `sessionId` for your studio | Check the `sessionId` |
 | `500` / `503` | Sbarter temporarily unavailable | Retry with the same body |
+
+## 6. Cancelled matches
+
+If Sbarter voids or fails the challenge after your backend registered the match, it calls `POST /v1/session/cancel`:
+
+```json
+{
+  "sessionId": "4c0e2f9a-1b3d-5e6f-8a9b-0c1d2e3f4a5b",
+  "matchId": "your-match-id",
+  "challengeId": "0196f4a0-7c1e-7b2a-9d3e-2f1a4b5c6d7e",
+  "providerGameId": "some-web-game",
+  "reason": "voided",
+  "cancelledAt": "2026-12-05T11:30:00Z"
+}
+```
+
+- Close the match, let no player into it and send no result for it. A result you already sent stands.
+- Answer `200` the first time and on a repeat, `404` for a `sessionId` you never registered. Sbarter treats both as delivered and retries any other answer for about a day.
+- Sbarter does not call it for a completed match, nor for a challenge cancelled before the match was registered.
 
 ## Security summary
 
